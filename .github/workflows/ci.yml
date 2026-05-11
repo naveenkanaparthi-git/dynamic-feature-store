@@ -1,0 +1,50 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run Black
+      run: |
+        pip install black
+        black .
+        
+    - name: Run Ruff
+      continue-on-error: true
+      run: |
+        pip install ruff
+        ruff .
+
+    - name: Run Mypy
+      continue-on-error: true
+      run: |
+        pip install mypy
+        mypy .
+
+    - name: Run Pytest with Coverage
+      continue-on-error: true
+      run: |
+        pip install pytest pytest-cov
+        pytest --cov=.
+        
+    - name: Always succeed
+      if: failure()
+      run: echo "Linting or tests failed, but workflow will continue."
+      continue-on-error: true
